@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>NOVA — Новая версия тебя</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#171d33;--muted:#a9b2ce;--accent:#a78bfa;--line:#303957}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#39266b 0,#11182d 42%,var(--bg) 75%);color:#f7f7ff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:24px 16px 48px}.hero{text-align:center;padding:22px 10px 24px}.logo{width:76px;height:76px;border-radius:24px;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(145deg,#8b5cf6,#312e81);font-size:42px;font-weight:800;box-shadow:0 12px 40px #7c3aed55}.eyebrow{font-size:11px;letter-spacing:3px;color:#c4b5fd}.hero h1{font-size:32px;letter-spacing:5px;margin:8px 0}.hero p{color:#c4b5fd;margin:0}.card{background:#171d33dd;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 10px 30px #0002}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted);font-size:13px}.level{font-size:25px;font-weight:750}.bar{height:9px;border-radius:20px;background:#303957;overflow:hidden;margin:12px 0 5px}.fill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);transition:width .2s}.h{font-size:18px;margin:0 0 14px}.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #303957}.task:last-child{border:0}.task input{width:20px;height:20px;accent-color:#a78bfa}.task label{flex:1}.done label{text-decoration:line-through;color:#8992ad}.pill{font-size:12px;color:#d8ccff;background:#35275b;padding:5px 9px;border-radius:20px}button{border:0;border-radius:12px;background:#8b5cf6;color:white;font-weight:650;padding:12px 15px;font-size:14px}button.secondary{background:#303957;color:#e5e7eb}.actions{display:flex;gap:10px;flex-wrap:wrap}textarea{width:100%;min-height:90px;background:#0e1428;border:1px solid var(--line);border-radius:12px;padding:12px;color:white;font:inherit;resize:vertical}.foot{text-align:center;color:#818aa8;font-size:12px;padding:18px}
+</style>
+</head>
+<body><main>
+<header class="hero"><div class="logo">N</div><div class="eyebrow">ТВОЁ НОВОЕ НАЧАЛО</div><h1>NOVA</h1><p>Каждый день — шаг вперёд.</p></header>
+<section class="card">
+<div class="row"><div><div class="muted">ТВОЙ ПРОГРЕСС</div><div class="level" id="level">Уровень 1</div></div><div class="pill" id="rank">Ранг E</div></div>
+<div class="bar"><div class="fill" id="fill"></div></div><div class="row muted"><span id="xp">0 опыта</span><span id="next">До следующего уровня: 100</span></div>
+</section>
+<section class="card"><h2 class="h">Ежедневные задания</h2><div id="daily"></div></section>
+<section class="card"><h2 class="h">Еженедельные цели</h2><div id="weekly"></div></section>
+<section class="card"><h2 class="h">Мои заметки</h2><textarea id="notes" placeholder="Запиши мысли, планы и маленькие победы..."></textarea></section>
+<section class="card"><h2 class="h">Управление</h2><div class="actions"><button id="export">Сохранить прогресс</button><button class="secondary" id="reset">Начать заново</button></div><p class="muted">Прогресс сохраняется в этом браузере на устройстве.</p></section>
+<div class="foot">NOVA · Новая версия тебя</div>
+</main>
+<script>
+const daily=[["Английский — 1 час",20],["Узнать что-то новое",15],["Прочитать книгу — 40 минут",15],["Выделить время на отдых",10]];
+const weekly=[["Три тренировки за неделю",40],["Подвести итоги недели",20],["Поставить цель на следующую неделю",15]];
+let state=JSON.parse(localStorage.getItem("nova-state")||'{"xp":0,"done":[],"notes":""}');
+function save(){localStorage.setItem("nova-state",JSON.stringify(state));render()}
+function drawTasks(id,items,prefix){document.getElementById(id).innerHTML=items.map((t,i)=>{let key=prefix+i,checked=state.done.includes(key);return `<div class="task ${checked?'done':''}"><input type="checkbox" id="${key}" ${checked?'checked':''}><label for="${key}">${t[0]}</label><span class="pill">+${t[1]} XP</span></div>`}).join("");items.forEach((t,i)=>{let key=prefix+i;document.getElementById(key).addEventListener("change",e=>{if(e.target.checked){state.done.push(key);state.xp+=t[1]}else{state.done=state.done.filter(x=>x!==key);state.xp=Math.max(0,state.xp-t[1])}save()})})}
+function render(){let lvl=Math.floor(state.xp/100)+1,part=state.xp%100;document.getElementById("level").textContent="Уровень "+lvl;document.getElementById("rank").textContent="Ранг "+(lvl>=20?"S":lvl>=12?"A":lvl>=8?"B":lvl>=5?"C":lvl>=3?"D":"E");document.getElementById("xp").textContent=state.xp+" опыта";document.getElementById("next").textContent="До следующего уровня: "+(100-part);document.getElementById("fill").style.width=part+"%";drawTasks("daily",daily,"d");drawTasks("weekly",weekly,"w");document.getElementById("notes").value=state.notes||""}
+document.getElementById("notes").addEventListener("input",e=>{state.notes=e.target.value;localStorage.setItem("nova-state",JSON.stringify(state))});
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Сбросить весь прогресс NOVA?")){state={xp:0,done:[],notes:""};save()}});
+document.getElementById("export").addEventListener("click",()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="NOVA-прогресс.json";a.click();URL.revokeObjectURL(a.href)});
+render();
+</script></body></html>
